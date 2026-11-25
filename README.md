@@ -106,3 +106,32 @@
 
 Работа ведётся в ветке `lab1`, изменения отправляются через открытый Merge/Pull Request
 в основную ветку.
+
+## Лабораторная работа №2 — PostgreSQL + JPA + REST + Swagger
+
+Лаб 1 не изменена. Лаб 2 добавлена рядом в ветке `lab2`:
+
+- `entity/` — JPA-сущности `ClubUserEntity`, `TournamentEntity`, `GameEntity`
+  (таблицы `club_users`, `tournaments`, `games`, `tournament_participants`, см. `schema.sql`);
+- `dto/` — `ClubUserDto`, `TournamentDto`, `GameDto`, `StandingsEntryDto` (валидация + `@Schema` для Swagger);
+- `repository/jpa/` — `ClubUserJpaRepository`, `TournamentJpaRepository`, `GameJpaRepository`
+  (CRUD + фильтры `findByRole`, `findByFullNameContainingIgnoreCase`, `findByEmail`,
+  `findByStatus`, `findByNameContainingIgnoreCase`, `findByTournamentId`, `findByResult`);
+- `service/` — `ClubUserService`, `TournamentService`, `GameService`
+  (CRUD + фильтры + турнирная таблица), `StandingsAsyncService` (`@Async("standingsExecutor")`
+  — многопоточный расчёт таблицы лаб 2);
+- `controller/` — `ClubUserController` (`/api/users`), `TournamentController`
+  (`/api/tournaments`, включая `/standings` и `/standings/parallel`), `GameController`
+  (`/api/games`) — REST CRUD + фильтры query-параметрами, аннотации `@Tag/@Operation/@ApiResponses`;
+- `config/` — `OpenApiConfig` (Swagger), `AsyncConfig` (пул `standings-async-`).
+
+PostgreSQL: `localhost:5432/chessclub` (`postgres/postgres`, см. `docker-compose.yml`).
+Запуск: `docker compose up -d`, затем Spring Boot. `ddl-auto=update` создаёт таблицы,
+схема для PgAdmin — `schema.sql`.
+
+Swagger: `http://localhost:8080/swagger-ui.html`, OpenAPI JSON: `/v3/api-docs`.
+
+Тесты (`@SpringBootTest`, Mockito, без обращения к боевой БД, H2 в `src/test`):
+`service/ClubUserServiceTest`, `service/TournamentServiceTest`,
+`controller/ClubUserControllerTest`, `controller/TournamentControllerTest` —
+всего 51 тест (`mvn test` — BUILD SUCCESS).
