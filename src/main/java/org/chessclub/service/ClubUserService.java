@@ -4,12 +4,14 @@ import lombok.RequiredArgsConstructor;
 import org.chessclub.dto.ClubUserDto;
 import org.chessclub.entity.ClubUserEntity;
 import org.chessclub.enums.UserRole;
+import org.chessclub.exception.EmailAlreadyExistsException;
+import org.chessclub.exception.InvalidDataException;
+import org.chessclub.exception.ResourceNotFoundException;
 import org.chessclub.repository.jpa.ClubUserJpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -21,7 +23,7 @@ public class ClubUserService {
     public ClubUserEntity create(ClubUserDto dto) {
         validate(dto);
         if (userRepository.findByEmail(dto.getEmail()).isPresent()) {
-            throw new IllegalArgumentException("Email уже занят: " + dto.getEmail());
+            throw new EmailAlreadyExistsException(dto.getEmail());
         }
         ClubUserEntity entity = toEntity(new ClubUserEntity(), dto);
         return userRepository.save(entity);
@@ -30,7 +32,7 @@ public class ClubUserService {
     @Transactional(readOnly = true)
     public ClubUserEntity findById(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден: " + id));
     }
 
     @Transactional(readOnly = true)
@@ -51,7 +53,7 @@ public class ClubUserService {
     @Transactional(readOnly = true)
     public ClubUserEntity findByEmail(String email) {
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден: " + email));
     }
 
     @Transactional
@@ -60,7 +62,7 @@ public class ClubUserService {
         ClubUserEntity existing = findById(id);
         if (!existing.getEmail().equalsIgnoreCase(dto.getEmail())
                 && userRepository.findByEmail(dto.getEmail()).isPresent()) {
-            throw new IllegalArgumentException("Email уже занят: " + dto.getEmail());
+            throw new EmailAlreadyExistsException(dto.getEmail());
         }
         return userRepository.save(toEntity(existing, dto));
     }
@@ -73,13 +75,13 @@ public class ClubUserService {
 
     private void validate(ClubUserDto dto) {
         if (dto.getFullName() == null || dto.getFullName().isBlank()) {
-            throw new IllegalArgumentException("Имя пользователя не может быть пустым");
+            throw new InvalidDataException("Имя пользователя не может быть пустым");
         }
         if (dto.getEmail() == null || !dto.getEmail().contains("@")) {
-            throw new IllegalArgumentException("Некорректный email: " + dto.getEmail());
+            throw new InvalidDataException("Некорректный email: " + dto.getEmail());
         }
         if (dto.getRating() != null && dto.getRating() < 0) {
-            throw new IllegalArgumentException("Рейтинг не может быть отрицательным");
+            throw new InvalidDataException("Рейтинг не может быть отрицательным");
         }
     }
 

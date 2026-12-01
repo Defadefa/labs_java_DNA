@@ -37,7 +37,9 @@ public class ClubUserController {
     @Operation(summary = "Создать пользователя", description = "Создаёт пользователя с ролью ADMIN/MANAGER/MEMBER")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Создан"),
-            @ApiResponse(responseCode = "400", description = "Некорректные данные / email занят")
+            @ApiResponse(responseCode = "400", description = "Некорректные данные (см. message и hint в теле ошибки)"),
+            @ApiResponse(responseCode = "409", description = "Email уже занят"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     public ResponseEntity<ClubUserEntity> create(
             @Valid @RequestBody ClubUserDto dto) {
@@ -95,8 +97,10 @@ public class ClubUserController {
     @Operation(summary = "Обновить пользователя")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Обновлён"),
-            @ApiResponse(responseCode = "400", description = "Некорректные данные"),
-            @ApiResponse(responseCode = "404", description = "Не найден")
+            @ApiResponse(responseCode = "400", description = "Некорректные данные (см. message и hint)"),
+            @ApiResponse(responseCode = "404", description = "Не найден"),
+            @ApiResponse(responseCode = "409", description = "Email уже занят"),
+            @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера")
     })
     public ClubUserEntity update(
             @PathVariable Long id,
