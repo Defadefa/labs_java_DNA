@@ -156,3 +156,30 @@ Swagger: `http://localhost:8080/swagger-ui.html`, OpenAPI JSON: `/v3/api-docs`.
   404 с `hint`/`path`, 409 для дубля email, 400 для невалидных данных.
 
 Проверка: `mvn test` — BUILD SUCCESS, всего 54 теста.
+
+## Лабораторная работа №4 — Spring Security + роли + логирование
+
+Лаб 1–3 не изменены по логике. Лаб 4 добавлена в ветке `lab4`:
+
+- `config/SecurityConfig` — Spring Security, вход по HTTP Basic:
+  - пользователи `admin/admin123` (роль ADMIN), `manager/manager123` (MANAGER), `member/member123` (MEMBER);
+  - URL-правила: `GET /api/**` — любой вошедший, `POST/PUT /api/**` — MANAGER и ADMIN,
+    `DELETE /api/**` — только ADMIN; Swagger (`/swagger-ui/**`, `/v3/api-docs/**`) открыт без логина;
+  - те же правила продублированы аннотациями `@PreAuthorize` на методах контроллеров
+    (`@EnableMethodSecurity`).
+- `exception/GlobalExceptionHandler` — добавлены 401 (нет логина, подсказка с логинами)
+  и 403 (не хватает роли, подсказка какие роли что могут); все ошибки пишутся в лог
+  (`warn` для 4xx, `error` для 500).
+- Логирование (SLF4J + Logback): `src/main/resources/logback-spring.xml` —
+  вывод в консоль и в файл `logs/chessclub.log` (ротация по дням, 14 дней);
+  логи в `ClubUserService` (создание/обновление/удаление), `TournamentService`,
+  `GameService`. Папка `logs/` добавлена в `.gitignore`.
+- Тесты: `controller/ApiSecurityTest` (`@SpringBootTest`, H2, без боевой БД):
+  без логина — 401, MEMBER читает но не удаляет (403),
+  MANAGER создаёт (201) но не удаляет (403), ADMIN удаляет (404 от сервиса).
+
+Демо: в Swagger нажать Authorize, ввести `admin/admin123` и выполнять запросы;
+повторить с `member/member123` на DELETE — будет 403. Лог смотреть в консоли
+и в `logs/chessclub.log`.
+
+Проверка: `mvn test` — BUILD SUCCESS, всего 58 тестов.

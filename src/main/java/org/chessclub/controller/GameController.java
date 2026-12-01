@@ -13,6 +13,7 @@ import org.chessclub.enums.GameResult;
 import org.chessclub.service.GameService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,6 +35,7 @@ public class GameController {
     private final GameService gameService;
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @Operation(summary = "Создать партию")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Создана"),
@@ -44,6 +46,7 @@ public class GameController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Список партий", description = "Все партии, либо фильтр по турниру и/или результату")
     public List<GameEntity> findAll(
             @Parameter(description = "Фильтр по турниру", example = "1")
@@ -65,6 +68,7 @@ public class GameController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Партия по id")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Найдена"),
@@ -75,12 +79,14 @@ public class GameController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @Operation(summary = "Обновить партию")
     public GameEntity update(@PathVariable Long id, @Valid @RequestBody GameDto dto) {
         return gameService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Удалить партию")
     @ApiResponse(responseCode = "204", description = "Удалена")
     public ResponseEntity<Void> delete(@PathVariable Long id) {

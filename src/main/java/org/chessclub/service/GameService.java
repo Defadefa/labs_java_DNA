@@ -1,6 +1,7 @@
 package org.chessclub.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.chessclub.dto.GameDto;
 import org.chessclub.entity.ClubUserEntity;
 import org.chessclub.entity.GameEntity;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class GameService {
 
@@ -26,6 +28,8 @@ public class GameService {
 
     @Transactional
     public GameEntity create(GameDto dto) {
+        log.info("Создание партии: турнир={}, белые={}, чёрные={}",
+                dto.getTournamentId(), dto.getWhiteId(), dto.getBlackId());
         validate(dto);
         return gameRepository.save(toEntity(new GameEntity(), dto));
     }

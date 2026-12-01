@@ -1,6 +1,7 @@
 package org.chessclub.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.chessclub.dto.StandingsEntryDto;
 import org.chessclub.dto.TournamentDto;
 import org.chessclub.entity.ClubUserEntity;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class TournamentService {
 
@@ -29,6 +31,7 @@ public class TournamentService {
 
     @Transactional
     public TournamentEntity create(TournamentDto dto) {
+        log.info("Создание турнира: name={}", dto.getName());
         validate(dto);
         TournamentEntity entity = new TournamentEntity();
         entity.setName(dto.getName().trim());
