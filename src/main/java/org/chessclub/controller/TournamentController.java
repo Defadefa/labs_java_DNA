@@ -15,6 +15,7 @@ import org.chessclub.service.StandingsAsyncService;
 import org.chessclub.service.TournamentService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,6 +39,7 @@ public class TournamentController {
     private final StandingsAsyncService standingsAsyncService;
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @Operation(summary = "Создать турнир")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Создан"),
@@ -48,6 +50,7 @@ public class TournamentController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Список турниров", description = "Все турниры, либо фильтр по статусу и/или названию")
     public List<TournamentEntity> findAll(
             @Parameter(description = "Фильтр по статусу", example = "PLANNED")
@@ -69,6 +72,7 @@ public class TournamentController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Турнир по id")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Найден"),
@@ -79,12 +83,14 @@ public class TournamentController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @Operation(summary = "Обновить турнир")
     public TournamentEntity update(@PathVariable Long id, @Valid @RequestBody TournamentDto dto) {
         return tournamentService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Удалить турнир")
     @ApiResponse(responseCode = "204", description = "Удалён")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
@@ -93,24 +99,28 @@ public class TournamentController {
     }
 
     @PostMapping("/{id}/participants/{userId}")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @Operation(summary = "Добавить участника в турнир")
     public TournamentEntity addParticipant(@PathVariable Long id, @PathVariable Long userId) {
         return tournamentService.addParticipant(id, userId);
     }
 
     @DeleteMapping("/{id}/participants/{userId}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Убрать участника из турнира")
     public TournamentEntity removeParticipant(@PathVariable Long id, @PathVariable Long userId) {
         return tournamentService.removeParticipant(id, userId);
     }
 
     @GetMapping("/{id}/standings")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Турнирная таблица (последовательно)")
     public List<StandingsEntryDto> standings(@PathVariable Long id) {
         return tournamentService.standings(id);
     }
 
     @GetMapping("/{id}/standings/parallel")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Турнирная таблица (многопоточно, @Async)",
             description = "Демонстрация многопоточной обработки лаб 2: расчёт в пуле standings-async-")
     public CompletableFuture<List<StandingsEntryDto>> standingsParallel(@PathVariable Long id) {

@@ -1,6 +1,7 @@
 package org.chessclub.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.chessclub.dto.ClubUserDto;
 import org.chessclub.entity.ClubUserEntity;
 import org.chessclub.enums.UserRole;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ClubUserService {
@@ -21,12 +23,16 @@ public class ClubUserService {
 
     @Transactional
     public ClubUserEntity create(ClubUserDto dto) {
+        log.info("Создание пользователя: email={}", dto.getEmail());
         validate(dto);
         if (userRepository.findByEmail(dto.getEmail()).isPresent()) {
+            log.warn("Создание отклонено: email уже занят: {}", dto.getEmail());
             throw new EmailAlreadyExistsException(dto.getEmail());
         }
         ClubUserEntity entity = toEntity(new ClubUserEntity(), dto);
-        return userRepository.save(entity);
+        ClubUserEntity saved = userRepository.save(entity);
+        log.info("Пользователь создан: id={}", saved.getId());
+        return saved;
     }
 
     @Transactional(readOnly = true)
@@ -58,10 +64,12 @@ public class ClubUserService {
 
     @Transactional
     public ClubUserEntity update(Long id, ClubUserDto dto) {
+        log.info("Обновление пользователя: id={}", id);
         validate(dto);
         ClubUserEntity existing = findById(id);
         if (!existing.getEmail().equalsIgnoreCase(dto.getEmail())
                 && userRepository.findByEmail(dto.getEmail()).isPresent()) {
+            log.warn("Обновление отклонено: email уже занят: {}", dto.getEmail());
             throw new EmailAlreadyExistsException(dto.getEmail());
         }
         return userRepository.save(toEntity(existing, dto));
@@ -69,8 +77,10 @@ public class ClubUserService {
 
     @Transactional
     public void delete(Long id) {
+        log.info("Удаление пользователя: id={}", id);
         ClubUserEntity existing = findById(id);
         userRepository.delete(existing);
+        log.info("Пользователь удалён: id={}", id);
     }
 
     private void validate(ClubUserDto dto) {

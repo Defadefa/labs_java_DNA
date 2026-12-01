@@ -13,6 +13,7 @@ import org.chessclub.enums.UserRole;
 import org.chessclub.service.ClubUserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,6 +35,7 @@ public class ClubUserController {
     private final ClubUserService userService;
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @Operation(summary = "Создать пользователя", description = "Создаёт пользователя с ролью ADMIN/MANAGER/MEMBER")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Создан"),
@@ -48,6 +50,7 @@ public class ClubUserController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Список пользователей", description = "Все пользователи, либо фильтр по роли и/или части имени")
     @ApiResponse(responseCode = "200", description = "OK")
     public List<ClubUserEntity> findAll(
@@ -70,6 +73,7 @@ public class ClubUserController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Найти пользователя по id")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Найден"),
@@ -82,6 +86,7 @@ public class ClubUserController {
     }
 
     @GetMapping("/by-email")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Найти пользователя по email (фильтр)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Найден"),
@@ -94,6 +99,7 @@ public class ClubUserController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @Operation(summary = "Обновить пользователя")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Обновлён"),
@@ -109,6 +115,7 @@ public class ClubUserController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Удалить пользователя")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Удалён"),
