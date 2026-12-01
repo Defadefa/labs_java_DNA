@@ -6,6 +6,8 @@ import org.chessclub.entity.ClubUserEntity;
 import org.chessclub.entity.GameEntity;
 import org.chessclub.entity.TournamentEntity;
 import org.chessclub.enums.GameResult;
+import org.chessclub.exception.InvalidDataException;
+import org.chessclub.exception.ResourceNotFoundException;
 import org.chessclub.repository.jpa.ClubUserJpaRepository;
 import org.chessclub.repository.jpa.GameJpaRepository;
 import org.chessclub.repository.jpa.TournamentJpaRepository;
@@ -13,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +33,7 @@ public class GameService {
     @Transactional(readOnly = true)
     public GameEntity findById(Long id) {
         return gameRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Партия не найдена: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Партия не найдена: " + id));
     }
 
     @Transactional(readOnly = true)
@@ -65,23 +66,23 @@ public class GameService {
 
     private void validate(GameDto dto) {
         if (dto.getWhiteId() == null || dto.getBlackId() == null) {
-            throw new IllegalArgumentException("Игроки не могут быть null");
+            throw new InvalidDataException("Игроки не могут быть null");
         }
         if (dto.getWhiteId().equals(dto.getBlackId())) {
-            throw new IllegalArgumentException("Игрок не может играть сам с собой");
+            throw new InvalidDataException("Игрок не может играть сам с собой");
         }
         if (dto.getTournamentId() == null) {
-            throw new IllegalArgumentException("Турнир обязателен");
+            throw new InvalidDataException("Турнир обязателен");
         }
     }
 
     private GameEntity toEntity(GameEntity entity, GameDto dto) {
         ClubUserEntity white = userRepository.findById(dto.getWhiteId())
-                .orElseThrow(() -> new NoSuchElementException("Белые не найдены: " + dto.getWhiteId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Белые не найдены: " + dto.getWhiteId()));
         ClubUserEntity black = userRepository.findById(dto.getBlackId())
-                .orElseThrow(() -> new NoSuchElementException("Чёрные не найдены: " + dto.getBlackId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Чёрные не найдены: " + dto.getBlackId()));
         TournamentEntity tournament = tournamentRepository.findById(dto.getTournamentId())
-                .orElseThrow(() -> new NoSuchElementException("Турнир не найден: " + dto.getTournamentId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Турнир не найден: " + dto.getTournamentId()));
         entity.setWhite(white);
         entity.setBlack(black);
         entity.setTournament(tournament);

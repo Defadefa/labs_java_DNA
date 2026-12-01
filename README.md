@@ -135,3 +135,24 @@ Swagger: `http://localhost:8080/swagger-ui.html`, OpenAPI JSON: `/v3/api-docs`.
 `service/ClubUserServiceTest`, `service/TournamentServiceTest`,
 `controller/ClubUserControllerTest`, `controller/TournamentControllerTest` —
 всего 51 тест (`mvn test` — BUILD SUCCESS).
+
+## Лабораторная работа №3 — Обработка исключений
+
+Лаб 1 и лаб 2 не изменены по логике. Лаб 3 добавлена в ветке `lab3`:
+
+- `exception/` — собственные исключения:
+  - `ResourceNotFoundException` (404, наследуется от `NoSuchElementException`);
+  - `EmailAlreadyExistsException` (409 Conflict, наследуется от `IllegalArgumentException`);
+  - `InvalidDataException` (400, бизнес-валидация сервисов);
+  - `ErrorResponse` — единый формат тела ошибки (`status`, `error`, `message`, `hint`, `path`, `timestamp`);
+  - `GlobalExceptionHandler` (`@RestControllerAdvice`) — ОТДЕЛЬНЫЙ `@ExceptionHandler` на каждый тип:
+    отдельно 404, отдельно 409, отдельно 400 (бизнес), отдельно 400 (валидация `@Valid`),
+    отдельно fallback на `NoSuchElementException`/`IllegalArgumentException` и отдельно 500.
+    У каждой ошибки есть подробное описание и подсказка, как исправить.
+- `service/` — `ClubUserService`, `TournamentService`, `GameService` переведены
+  с общих `IllegalArgumentException`/`NoSuchElementException` на новые типы.
+- `controller/` — в `@ApiResponses` добавлены коды 409/500, чтобы в Swagger были описаны все ответы.
+- Тесты: `controller/ExceptionHandlerTest` (MockMvc + `setControllerAdvice`, без реальной БД):
+  404 с `hint`/`path`, 409 для дубля email, 400 для невалидных данных.
+
+Проверка: `mvn test` — BUILD SUCCESS, всего 54 теста.

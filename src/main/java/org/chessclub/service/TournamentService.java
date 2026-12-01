@@ -8,6 +8,8 @@ import org.chessclub.entity.GameEntity;
 import org.chessclub.entity.TournamentEntity;
 import org.chessclub.enums.GameResult;
 import org.chessclub.enums.TournamentStatus;
+import org.chessclub.exception.InvalidDataException;
+import org.chessclub.exception.ResourceNotFoundException;
 import org.chessclub.repository.jpa.ClubUserJpaRepository;
 import org.chessclub.repository.jpa.TournamentJpaRepository;
 import org.springframework.stereotype.Service;
@@ -16,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Set;
 
 @Service
@@ -40,7 +41,7 @@ public class TournamentService {
     @Transactional(readOnly = true)
     public TournamentEntity findById(Long id) {
         return tournamentRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Турнир не найден: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Турнир не найден: " + id));
     }
 
     @Transactional(readOnly = true)
@@ -79,7 +80,7 @@ public class TournamentService {
     public TournamentEntity addParticipant(Long tournamentId, Long userId) {
         TournamentEntity tournament = findById(tournamentId);
         ClubUserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден: " + userId));
         tournament.getParticipants().add(user);
         return tournamentRepository.save(tournament);
     }
@@ -140,7 +141,7 @@ public class TournamentService {
         }
         for (Long id : ids) {
             ClubUserEntity user = userRepository.findById(id)
-                    .orElseThrow(() -> new NoSuchElementException("Пользователь не найден: " + id));
+                    .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден: " + id));
             result.add(user);
         }
         return result;
@@ -148,7 +149,7 @@ public class TournamentService {
 
     private void validate(TournamentDto dto) {
         if (dto.getName() == null || dto.getName().isBlank()) {
-            throw new IllegalArgumentException("Название турнира не может быть пустым");
+            throw new InvalidDataException("Название турнира не может быть пустым");
         }
     }
 }
