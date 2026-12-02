@@ -125,9 +125,17 @@
   (`/api/games`) — REST CRUD + фильтры query-параметрами, аннотации `@Tag/@Operation/@ApiResponses`;
 - `config/` — `OpenApiConfig` (Swagger), `AsyncConfig` (пул `standings-async-`).
 
-PostgreSQL: `localhost:5432/chessclub` (`postgres/postgres`, см. `docker-compose.yml`).
-Запуск: `docker compose up -d`, затем Spring Boot. `ddl-auto=update` создаёт таблицы,
-схема для PgAdmin — `schema.sql`.
+PostgreSQL (локальный, без Docker): `localhost:5433/chessclub`
+(пользователь `postgres`, пароль `111111`, база `chessclub` уже создана).
+Настройки — `src/main/resources/application.properties`.
+`spring.jpa.hibernate.ddl-auto=update` сам создаёт таблицы из сущностей,
+чертёж схемы для PgAdmin — `schema.sql` в корне.
+
+Запуск:
+```powershell
+git checkout lab2
+.\mvnw.cmd clean spring-boot:run
+```
 
 Swagger: `http://localhost:8080/swagger-ui.html`, OpenAPI JSON: `/v3/api-docs`.
 
