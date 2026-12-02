@@ -1,8 +1,11 @@
 package org.chessclub.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -13,12 +16,17 @@ public class OpenApiConfig {
     public OpenAPI chessClubOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Шахматный клуб — Лаб 2")
+                        .title("Шахматный клуб — Лаб 4")
                         .version("1.0.0")
                         .description("REST API шахматного клуба: пользователи, турниры, партии. "
-                                + "Лаб 1 (in-memory модель) не изменена, лаб 2 добавляет PostgreSQL + JPA + Swagger.")
+                                + "Лаб 4 добавляет Spring Security (роли ADMIN/MANAGER/MEMBER) и логирование в файл.")
                         .contact(new Contact()
                                 .name("Немущев Дмитрий Алексеевич")
-                                .email("student@nstu.ru")));
+                                .email("student@nstu.ru")))
+                .addSecurityItem(new SecurityRequirement().addList("basicAuth"))
+                .components(new Components()
+                        .addSecuritySchemes("basicAuth", new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("basic")));
     }
 }

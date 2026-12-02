@@ -125,11 +125,26 @@
   (`/api/games`) — REST CRUD + фильтры query-параметрами, аннотации `@Tag/@Operation/@ApiResponses`;
 - `config/` — `OpenApiConfig` (Swagger), `AsyncConfig` (пул `standings-async-`).
 
-PostgreSQL: `localhost:5432/chessclub` (`postgres/postgres`, см. `docker-compose.yml`).
-Запуск: `docker compose up -d`, затем Spring Boot. `ddl-auto=update` создаёт таблицы,
-схема для PgAdmin — `schema.sql`.
+PostgreSQL (локальный, без Docker): `localhost:5433/chessclub`
+(пользователь `postgres`, пароль `111111`, база `chessclub` уже создана).
+Настройки — `src/main/resources/application.properties`.
+`spring.jpa.hibernate.ddl-auto=update` сам создаёт таблицы из сущностей,
+чертёж схемы для PgAdmin — `schema.sql` в корне.
+
+Запуск (одинаковый для лаб 2, 3, 4 — только ветка меняется):
+```powershell
+git checkout lab2   # или lab3 / lab4
+.\mvnw.cmd clean spring-boot:run
+```
 
 Swagger: `http://localhost:8080/swagger-ui.html`, OpenAPI JSON: `/v3/api-docs`.
+
+- лаб 2: открытый доступ, CRUD + фильтры (`?role=`, `?status=`, `/by-email`);
+- лаб 3: те же запросы, но ошибки в формате `message + hint + path`
+  (`GET /api/users/999999` → 404, дубль email → 409, пустое имя → 400);
+- лаб 4: нажать Authorize в Swagger, войти
+  `admin/admin123` (всё можно), `manager/manager123` (создавать, но не удалять),
+  `member/member123` (только читать). Без логина — 401, мало прав — 403.
 
 Тесты (`@SpringBootTest`, Mockito, без обращения к боевой БД, H2 в `src/test`):
 `service/ClubUserServiceTest`, `service/TournamentServiceTest`,
