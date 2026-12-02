@@ -13,10 +13,10 @@ public class OpenApiConfig {
     public OpenAPI chessClubOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Шахматный клуб — Лаб 2")
+                        .title("Шахматный клуб — Лаб 3")
                         .version("1.0.0")
                         .description("REST API шахматного клуба: пользователи, турниры, партии. "
-                                + "Лаб 1 (in-memory модель) не изменена, лаб 2 добавляет PostgreSQL + JPA + Swagger.")
+                                + "Лаб 3 добавляет понятные ошибки: 404/409/400 с подсказками (hint).")
                         .contact(new Contact()
                                 .name("Немущев Дмитрий Алексеевич")
                                 .email("student@nstu.ru")));
